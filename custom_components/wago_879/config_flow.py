@@ -68,11 +68,6 @@ UNIT_ID_MAX = 247
 SECONDS = "s"
 MILLISECONDS = "ms"
 NOT_A_WHOLE_NUMBER = "not_a_whole_number"
-# Named tuple, not an inline literal in the `except` clause: at this project's
-# `target-version = "py314"` the formatter drops the parentheses (PEP 758
-# allows that from 3.14 on), and the file then no longer parses under the
-# older interpreters that still read this tree - the Windows-side tooling
-# among them.
 _PROBE_FAILURES = (ModbusError, TimeoutError)
 # What the meter behind each found module answered, by module serial.
 # ponytail: kept until Home Assistant restarts, so a meter swapped behind its

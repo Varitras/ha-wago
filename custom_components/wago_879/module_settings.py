@@ -29,7 +29,6 @@ HOSTNAME_MAX_LENGTH = HOSTNAME_WORDS * 2 - 1
 # One register word, and a module that waits no time at all for the meter
 # never gets an answer; the module's own limits are not known.
 TIMEOUT_RANGE = range(1, WORD_RANGE)
-# A named tuple for the same reason as config_flow's _PROBE_FAILURES.
 _NOT_A_NUMBER = (TypeError, ValueError)
 
 
