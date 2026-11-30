@@ -608,7 +608,7 @@ class WagoOptionsFlow(config_entries.OptionsFlow):
         current: dict[str, Any],
         settings: dict[str, Any],
     ) -> config_entries.ConfigFlowResult:
-        """Write what changed, then let the entry follow the module."""
+        """Write what changed (all of it after a failed write), then follow the module."""
         changes = {
             key: value for key, value in settings.items() if current[key] != value
         }

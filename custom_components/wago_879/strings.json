@@ -76,7 +76,7 @@
       },
       "module": {
         "title": "Module settings",
-        "description": "Settings of the 879-9000 module, read from it just now. Saving writes the changes to the module, stores them there and makes the module use them. The serial side stays fixed to the meter and is shown on the module's device page.\n\nA new address or DHCP moves the module away from its old address. With a fixed address the entry follows it; with DHCP the search finds it again as long as it answers the search.",
+        "description": "Settings of the 879-9000 module, read from it just now. Saving writes the changes to the module, stores them there and makes the module use them. The serial side stays fixed to the meter and is shown on the module's device page.\n\nA new address or DHCP moves the module away from its old address. With a fixed address the entry follows it, unless it was set up with a host name; with DHCP the search finds it again as long as it answers the search.",
         "data": {
           "dhcp": "DHCP",
           "ip_address": "IP address",
@@ -111,7 +111,7 @@
       "invalid_netmask": "Enter a netmask such as 255.255.255.0",
       "invalid_hostname": "A host name has at most 31 letters, digits and hyphens, and neither starts nor ends with a hyphen",
       "gateway_outside_network": "The gateway has to be another address in the module's network",
-      "module_write_failed": "The module did not accept the settings. If its address changed, the entry follows it once the search finds the module.",
+      "module_write_failed": "The module did not accept the settings. If its address changed, the entry follows it once the search finds the module, unless it was set up with a host name.",
       "invalid_timeout": "Enter a timeout between 1 and 65535 ms"
     },
     "abort": {

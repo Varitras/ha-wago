@@ -9,8 +9,9 @@ that this integration sets.
 
 ## What it reads
 
-Three groups of registers. The two measured groups each have their own poll
-interval; the identity group is read once, when the entry is set up.
+Four groups of registers. The two measured groups each have their own poll
+interval; the identity and module groups are read once, when the entry is set
+up.
 
 - **Measurements** - per-phase and total voltage, current, frequency, active,
   reactive and apparent power, power factor; with them the status words:
@@ -169,15 +170,17 @@ System -> Network** (with only the default adapter, that is
 settings the way WAGO's configuration tool does: DHCP, address, netmask,
 gateway, DNS and NTP servers, NTP on or off, host name and the Modbus
 timeout. The page reads the module when it opens, and saving writes only
-when something changed - both setting blocks, then "store" and "apply".
+when something changed, or every field again after a save the module did
+not accept - both setting blocks, then "store" and "apply".
 An empty server field means "not set".
 
 - The strict checks apply to what was changed: a value the module already
   holds, set by another tool, does not block saving something else.
 - The serial side (RS232, 115200 baud, even parity) is fixed to the meter;
   it is shown on the module's device page, not offered here.
-- A new fixed address, or switching DHCP off, takes the entry along; with
-  DHCP the search finds the module again, as long as it answers the search.
+- A new fixed address, or switching DHCP off, takes the entry along, unless
+  the entry was set up with a host name, which it keeps; with DHCP the search
+  finds the module again, as long as it answers the search.
 - When the module stores the settings but does not confirm using them, the
   page says so; it uses them after its next restart at the latest.
 - Two pages saved at once are written one after the other.
@@ -237,8 +240,8 @@ log.
 ## Poll intervals
 
 The two measured groups have independent, configurable intervals, matching
-what the replaced YAML block used; the identity group is read once at setup
-and has no interval:
+what the replaced YAML block used; the identity and module groups are read
+once at setup and have no interval:
 
 - **Measurement interval** - the instantaneous values (voltage, current,
   power, ...) and the status words (quadrants and power-down counter);

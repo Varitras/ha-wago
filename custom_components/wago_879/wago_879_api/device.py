@@ -1,4 +1,4 @@
-"""The meter behind one Modbus unit: three blocks, three reads."""
+"""The meter and its 879-9000 module over Modbus: block reads, guards, writes."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def _values(component: Component, names: tuple[str, ...]) -> dict[str, Any]:
 
 
 class WagoMeter:
-    """Reads the identity, measurement and energy blocks of one meter."""
+    """Reads the identity, measurement, status and energy blocks of one meter."""
 
     def __init__(self, unit: ModbusUnit) -> None:
         """Bind the components to the unit; nothing is read yet."""

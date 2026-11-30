@@ -1,1 +1,1 @@
-"""The meter as seen over Modbus: register layout and reads, no Home Assistant."""
+"""The meter and its module over Modbus: registers and reads, no Home Assistant."""
