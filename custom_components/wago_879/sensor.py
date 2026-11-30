@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, TypedDict
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant, callback
@@ -70,10 +70,30 @@ def _version(identity: dict[str, Any], field: str) -> str | None:
     return f"{value:.{FLOAT32_SIGNIFICANT_DIGITS}g}"
 
 
-def module_device_info(module: dict[str, Any]) -> DeviceInfo:
+class ModuleDeviceFields(TypedDict):
+    """The 879-9000's device card as plain fields.
+
+    Not a DeviceInfo: the device registry takes them as keyword arguments,
+    and from Home Assistant 2026.12 on unpacking a DeviceInfo is reported as
+    deprecated (a dataclass since 2026.11, a TypedDict before).
+    """
+
+    identifiers: set[tuple[str, str]]
+    name: str
+    manufacturer: str
+    model: str
+    serial_number: str
+    sw_version: str | None
+
+
+class _ViaDevice(TypedDict, total=False):
+    via_device_id: str
+
+
+def module_device_fields(module: dict[str, Any]) -> ModuleDeviceFields:
     """The 879-9000's device card, named after its own serial's tail."""
     serial = module["serial_number"]
-    return DeviceInfo(
+    return ModuleDeviceFields(
         identifiers={(DOMAIN, serial)},
         name=f"{MANUFACTURER} Modbus TCP {identifier_tail(serial)}",
         manufacturer=MANUFACTURER,
@@ -83,9 +103,19 @@ def module_device_info(module: dict[str, Any]) -> DeviceInfo:
     )
 
 
+def module_device_info(module: dict[str, Any]) -> DeviceInfo:
+    """The 879-9000's device card, for its entities."""
+    return DeviceInfo(**module_device_fields(module))
+
+
 def device_info(runtime: WagoRuntimeData) -> DeviceInfo:
     """The meter's device card, linked to the module it is reached through."""
-    info = DeviceInfo(
+    # Given to the constructor, not set afterwards: from Home Assistant
+    # 2026.12 on, setting a key on a DeviceInfo is reported as deprecated.
+    via_module = _ViaDevice()
+    if runtime.module_device_id is not None:
+        via_module["via_device_id"] = runtime.module_device_id
+    return DeviceInfo(
         identifiers={(DOMAIN, runtime.serial)},
         name=device_name(runtime.serial),
         manufacturer=MANUFACTURER,
@@ -93,10 +123,8 @@ def device_info(runtime: WagoRuntimeData) -> DeviceInfo:
         serial_number=runtime.serial,
         sw_version=_version(runtime.identity, "software_version"),
         hw_version=_version(runtime.identity, "hardware_version"),
+        **via_module,
     )
-    if runtime.module_device_id is not None:
-        info["via_device_id"] = runtime.module_device_id
-    return info
 
 
 class WagoPolledSensor(CoordinatorEntity[WagoCoordinator], SensorEntity):

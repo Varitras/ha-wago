@@ -7,12 +7,8 @@ new id held by a removed entry/not x legacy platform still live/not.
 from datetime import timedelta
 import struct
 
-import pytest
-
-pytest.importorskip("pytest_homeassistant_custom_component.common")
-
 from modbus_connection import ModbusConnectionError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+import pytest
 
 from custom_components.wago_879.const import (
     CONF_ENERGY_INTERVAL,
@@ -40,6 +36,8 @@ from homeassistant.helpers import (
     label_registry as lr,
 )
 from homeassistant.util import dt as dt_util
+
+from .ha_helpers import MockConfigEntry
 
 pytestmark = [pytest.mark.e2e, pytest.mark.timeout(120)]
 

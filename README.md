@@ -373,6 +373,12 @@ against the current one, `gitleaks` over the full history - plus those three - o
 to a branch other than Dependabot's and on every pull request; HACS
 validation and hassfest also run nightly, CodeQL weekly.
 
+The test suite fails whenever Home Assistant logs that the integration uses
+something deprecated. A separate workflow, `ha-next.yml`, also runs only on
+GitHub: every Monday, and by hand, it runs the suite against the newest Home
+Assistant on PyPI, betas included. A red run there is an early warning about
+the next release, not a blocker for merging.
+
 A fresh clone of this repository has **no pre-push hook** - the hook is a
 local, untracked convenience, not part of the repository. CI is the portable
 twin every clone gets regardless of local setup.

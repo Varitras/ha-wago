@@ -12,7 +12,11 @@ asyncio_default_fixture_loop_scope = "function"
 # The e2e tests boot a real Home Assistant instance per test, so they are
 # deselected for the everyday run. CI and check.sh pass `-m ""`, which cancels
 # this deselection - without that the marker would be a silent coverage gap.
-addopts = "-m 'not e2e'"
+# no:respx: Home Assistant's own test plugin brings respx, whose plugin imports
+# httpx before Home Assistant can alias it, and pytest stops before collecting
+# (seen on Home Assistant 2026.11.2, not on every release). Harmless on the
+# old plugin.
+addopts = "-m 'not e2e' -p no:respx"
 markers = [
   "e2e: full end-to-end test against a real Home Assistant setup (slow)",
 ]
@@ -21,6 +25,12 @@ markers = [
 # signal method never fires.
 timeout = 300
 timeout_method = "thread"
+# Ours only: a deprecation inside Home Assistant or a library is theirs to
+# fix, and would turn the suite red with no change here.
+filterwarnings = [
+  'error::DeprecationWarning:custom_components\.wago_879',
+  'error::PendingDeprecationWarning:custom_components\.wago_879',
+]
 
 [tool.coverage.report]
 exclude_lines = [
