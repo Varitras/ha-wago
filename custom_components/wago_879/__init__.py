@@ -42,7 +42,7 @@ from .const import (
 from .coordinator import WagoConfigEntry, WagoCoordinator, WagoRuntimeData
 from .discovery import async_start_discovery
 from .logging_policy import mask, redact
-from .sensor import MODULE_MODEL, entry_title, module_device_info
+from .sensor import MODULE_MODEL, entry_title, module_device_fields
 from .wago_879_api.device import (
     UnsupportedDataType,
     UnsupportedMeter,
@@ -244,7 +244,7 @@ async def _async_module(
     current = None
     if module is not None:
         current = devices.async_get_or_create(
-            config_entry_id=entry.entry_id, **module_device_info(module)
+            config_entry_id=entry.entry_id, **module_device_fields(module)
         ).id
     for device in known:
         if device.id != current:

@@ -100,7 +100,7 @@
   {
     "label": "module: the meter must be linked to the module it is reached through",
     "path": "custom_components/wago_879/sensor.py",
-    "old": "        info[\"via_device_id\"] = runtime.module_device_id\n",
+    "old": "        via_module[\"via_device_id\"] = runtime.module_device_id\n",
     "new": "        pass\n",
     "tests": "the_module_is_its_own_device_with_every_setting"
   },
