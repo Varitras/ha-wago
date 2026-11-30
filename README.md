@@ -363,6 +363,14 @@ Without `MIN_HA_PYTHON` that run is skipped, and the script's final line says
 so - a skipped gate that announces itself is honest, one that passes silently
 is not.
 
+The oldest supported release needs the older test plugin, in an environment
+of its own (the two plugins must never be installed together):
+
+```sh
+python -m venv min-ha-venv
+min-ha-venv/bin/pip install "pytest-homeassistant-custom-component==0.13.363" pytest-timeout -r requirements.txt
+```
+
 Three more checks run **only on GitHub**, because they need its runners or
 actions: HACS validation (`validate.yml`), hassfest (`hassfest.yaml`) and
 CodeQL (`codeql.yml`). A green `check.sh` therefore says nothing about them.

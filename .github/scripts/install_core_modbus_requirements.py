@@ -4,11 +4,10 @@ Importing this integration imports `homeassistant.components.modbus`, which
 imports `pymodbus` at module level - long before a test can run Home Assistant's
 setup and let it install its own integration requirements. Nothing else in the
 test environment brings `pymodbus` in: it is a requirement of core's modbus
-INTEGRATION, not a dependency of the homeassistant distribution, and
-pytest-homeassistant-custom-component does not pull it either. A fresh
-environment therefore dies during collection with ModuleNotFoundError, while a
-development venv that happens to hold a stray `pymodbus` from other work stays
-green and hides it.
+INTEGRATION, not a dependency of the homeassistant distribution, and neither
+test plugin pulls it in. A fresh environment therefore dies during collection
+with ModuleNotFoundError, while a development venv that happens to hold a
+stray `pymodbus` from other work stays green and hides it.
 
 The versions are read from the installed core manifest rather than kept in a
 list here. requirements.txt mirrors manifest.json's
