@@ -1,13 +1,8 @@
 """Entry setup, entities and unload against a real Home Assistant core."""
 
+from datetime import timedelta
 import logging
 import struct
-
-import pytest
-
-pytest.importorskip("pytest_homeassistant_custom_component.common")
-
-from datetime import timedelta
 
 from modbus_connection import (
     GatewayPathUnavailableError,
@@ -20,10 +15,7 @@ from modbus_connection import (
     ModbusTlsParams,
     ServerDeviceBusyError,
 )
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+import pytest
 
 from custom_components.wago_879 import async_remove_config_entry_device
 from custom_components.wago_879.const import (
@@ -43,6 +35,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from .ha_helpers import MockConfigEntry, async_fire_time_changed
 from .test_module import module_holding
 
 pytestmark = [pytest.mark.e2e, pytest.mark.timeout(120)]

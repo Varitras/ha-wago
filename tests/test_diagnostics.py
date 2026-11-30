@@ -2,11 +2,8 @@
 
 import json
 
-import pytest
-
-pytest.importorskip("pytest_homeassistant_custom_component.common")
-
 from modbus_connection import ModbusConnectionError
+import pytest
 
 from custom_components.wago_879.const import CONF_HOST
 from custom_components.wago_879.diagnostics import async_get_config_entry_diagnostics

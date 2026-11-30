@@ -11,10 +11,6 @@ from modbus_connection import (
 )
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component.common")
-
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from custom_components.wago_879 import coordinator as coordinator_module
 from custom_components.wago_879.const import CONF_HOST, DOMAIN
 from custom_components.wago_879.coordinator import (
@@ -25,6 +21,8 @@ from custom_components.wago_879.coordinator import (
 from custom_components.wago_879.entity_descriptions import Block
 from custom_components.wago_879.logging_policy import mask
 from homeassistant.helpers.update_coordinator import UpdateFailed
+
+from .ha_helpers import MockConfigEntry
 
 
 class Reader:

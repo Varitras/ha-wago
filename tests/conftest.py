@@ -1,21 +1,28 @@
 """Shared pytest configuration.
 
-Declares the Home Assistant custom-component test plugin (the `hass` fixture
-and a matching Home Assistant install) and keeps every test off real hardware.
+Keeps every test off real hardware and fails a test during which Home
+Assistant reports a deprecated use by the integration. The test plugin (the
+`hass` fixture) registers itself through its entry point; naming it here
+would tie the suite to one of the two plugins (tests/ha_helpers.py).
 """
 
+from __future__ import annotations
+
+import sys
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
 
-import pytest
-
-pytest.importorskip("pytest_homeassistant_custom_component.common")
 from modbus_connection import IllegalDataAddressError
 from modbus_connection.mock import MockModbusConnection
+import pytest
 
 from custom_components.wago_879.wago_879_api.device import FLOAT_DATA_TYPE
 from custom_components.wago_879.wago_879_api.registers import MODULE_UNIT_ID
 
-pytest_plugins = ("pytest_homeassistant_custom_component",)
+from .deprecations import REPORTS, assert_listening, import_every_module
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Iterator
 
 # Where Home Assistant's modbus integration builds the connection it shares;
 # the mock goes in there, so the whole path from async_get_unit down is real.
@@ -39,18 +46,62 @@ def _no_real_meter(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _no_deprecated_core_calls(caplog):
-    """Core only logs a deprecated call from a custom integration, until the
-    release that turns it into an error."""
+def no_deprecation_reported() -> Iterator[None]:
+    """
+    Fail a test during which Home Assistant reported the integration.
+
+    What arrived before it fails it too: a deprecated constant reports while
+    the tests are collected, and the first test of a run -- or of each xdist
+    worker -- is where that can still fail something. Autouse here, above
+    the test modules, so pytest sets it up before their fixtures and hass:
+    it outlasts Home Assistant and also sees what it reports while stopping.
+    The other autouse fixtures in this file do not bring in hass, so their
+    order beside this one does not matter.
+    """
+    REPORTS.check("before this test, outside any test")
     yield
-    # In teardown `caplog.records` holds only the teardown's own records.
-    deprecated = [
-        record.getMessage()
-        for phase in ("setup", "call")
-        for record in caplog.get_records(phase)
-        if "Detected that custom integration" in record.getMessage()
-    ]
-    assert not deprecated
+    REPORTS.check("during this test")
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call() -> Generator[None, object, object]:
+    """
+    Fail a test that stopped the deprecation check hearing reports.
+
+    Checked right after the test body, while its fixtures still hold:
+    caplog puts the levels back at its own teardown.
+    """
+    result = yield
+    assert_listening()
+    return result
+
+
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """
+    Fail the run on what no test was there to see.
+
+    Reports after the last test's own check, such as from a session
+    fixture torn down with it, and deprecated constants in modules the
+    selected tests never imported, or that do not import at all. A run that
+    already failed is only told: its exit status says more about what went
+    wrong, and nothing is imported over a collection error. Under xdist,
+    only the controller's own imports count here.
+    """
+    would_pass = session.exitstatus in (
+        pytest.ExitCode.OK,
+        pytest.ExitCode.NO_TESTS_COLLECTED,
+    )
+    problems = []
+    if would_pass:
+        try:
+            import_every_module()
+        except Exception as error:  # noqa: BLE001 -- any import failure fails the run
+            problems.append(f"importing the integration failed: {error!r}")
+    problems += [record.getMessage() for record in REPORTS.take()]
+    for problem in problems:
+        sys.stderr.write(f"Home Assistant reported after the last test: {problem}\n")
+    if problems and would_pass:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
 # Where the integration sends its UDP search for modules.

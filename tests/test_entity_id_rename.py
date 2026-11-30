@@ -9,10 +9,6 @@ import struct
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component.common")
-
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from custom_components.wago_879.const import (
     CONF_ENERGY_INTERVAL,
     CONF_HOST,
@@ -31,6 +27,8 @@ from homeassistant.components.recorder.statistics import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
+
+from .ha_helpers import MockConfigEntry
 
 pytestmark = [pytest.mark.e2e, pytest.mark.timeout(120)]
 

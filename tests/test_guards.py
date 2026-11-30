@@ -27,6 +27,7 @@ GUARD_FILES = {
     "test_boundaries.py": "register addresses and decoding live only in wago_879_api",
     "test_ci_matrix.py": "the CI workflow tests the Home Assistant release it claims to",
     "test_comment_narration.py": "no comment merely restates the code it sits on",
+    "test_deprecations.py": "Home Assistant's deprecation reports about the integration fail the suite",
     "test_entity_descriptions.py": "every register carries exactly one decision and the legacy ids map 1:1",
     "test_imports.py": "every module imports outside the author's own tree",
     "test_log_hygiene.py": "no device identifier reaches a log line or a user-facing message unmasked",

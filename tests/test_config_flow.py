@@ -2,12 +2,9 @@
 
 import asyncio
 
-import pytest
-
-pytest.importorskip("pytest_homeassistant_custom_component.common")
 from modbus_connection import ModbusConnectionError
 import probatio as vol
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+import pytest
 
 from custom_components.wago_879 import config_flow
 from custom_components.wago_879.const import (
@@ -34,6 +31,7 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.selector import NumberSelector, SelectSelector, TextSelector
 
+from .ha_helpers import MockConfigEntry
 from .test_e2e import other_link_settings
 from .test_module import module_holding
 
