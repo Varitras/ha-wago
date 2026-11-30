@@ -34,7 +34,7 @@ up.
 | Group | Default state | Notes |
 |---|---|---|
 | Measurements (voltage, current, frequency, power, power factor) | enabled | regular sensors |
-| Energy: import and export counters and their per-phase splits | enabled | `total_increasing`, kept in kWh/kvarh to match the statistics already recorded by the replaced YAML setup |
+| Energy: import and export counters and their per-phase splits | enabled | `total_increasing`, kept in kWh/kvarh, so statistics adopted from a YAML setup (see below) continue |
 | Energy: totals and their per-phase splits | enabled | `total`: what they count is set by the meter's combination code - import minus export on the tested meter, so a feed-in surplus makes them fall or go negative; other codes count the sum or one direction only. The code is in the diagnostics download (`combination_code`). Same kWh/kvarh units |
 | Energy: per-tariff (T1-T4) and reactive per-quadrant (Q1-Q4) split counters, day counters (total and per phase) | **disabled by default** | a direct-connected meter without tariff switching holds zero in most of these; enable per entity if needed |
 | Energy: `tariff` (the active tariff word) | enabled, **diagnostic** | |
@@ -203,12 +203,25 @@ way before this integration existed):
 3. **Restart** Home Assistant.
 4. **Add the integration** through the UI as above, using the same host.
 
-On its first setup the integration finds the thirteen sensor entities the
-YAML block registered, adopts their existing entity ids, and removes the old
-YAML-backed registry entries - the corresponding entities keep their entity
-id and their recorded history/statistics rather than starting over under a
-new id. Setup is refused, unadopted, if any of those legacy entities are
-still live (i.e. the YAML block was not actually removed).
+On its first setup the integration looks for thirteen sensors of the
+`modbus` platform by their `unique_id`, adopts their existing entity ids, and
+removes the old YAML-backed registry entries - the corresponding entities keep
+their entity id and their recorded history/statistics rather than starting
+over under a new id. Setup is refused, unadopted, if any of those legacy
+entities are still live (i.e. the YAML block was not actually removed).
+
+Only these `unique_id` values are recognised; a sensor with any other, or
+without one, is not adopted, and its history stays under its old entity id:
+
+| `unique_id` | Becomes |
+|---|---|
+| `WagoSpannungL1`, `WagoSpannungL2`, `WagoSpannungL3` | voltage L1-L3 |
+| `WagoStromL1`, `WagoStromL2`, `WagoStromL3` | current L1-L3 |
+| `WagoWirkleistungGesamt` | active power total |
+| `WagoWirkleistungL1`, `WagoWirkleistungL2`, `WagoWirkleistungL3` | active power L1-L3 |
+| `WagoWirkenergieTotal` | active energy total |
+| `WagoWirkenergieBezug` | active energy import |
+| `WagoWirkenergieLieferung` | active energy export |
 
 After step 3 Home Assistant shows those entities as "unavailable" (restored)
 until the integration adopts them; that is expected and does not block the
@@ -240,8 +253,8 @@ log.
 ## Poll intervals
 
 The two measured groups have independent, configurable intervals, matching
-what the replaced YAML block used; the identity and module groups are read
-once at setup and have no interval:
+the YAML setup the adoption was written for; the identity and module groups
+are read once at setup and have no interval:
 
 - **Measurement interval** - the instantaneous values (voltage, current,
   power, ...) and the status words (quadrants and power-down counter);
