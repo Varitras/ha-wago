@@ -1,28 +1,30 @@
-# Test dependencies for LOCAL use.
+# Test dependencies for LOCAL use: the environment of the "current HA" CI job.
 #
-# pytest-homeassistant-custom-component pulls in a matching Home Assistant
-# release plus the pytest plugin/fixtures for custom integrations.
+# pytest-homeassistant is Home Assistant's own test plugin; it pulls in the Home
+# Assistant release of its own version plus the pytest fixtures for custom
+# integrations. It replaced pytest-homeassistant-custom-component, which ended
+# with Home Assistant 2026.10. Never install the two into one environment: they
+# pin different Home Assistants. The minimum-version run (MIN_HA_PYTHON in
+# check.sh) keeps the old plugin in an environment of its own.
 #
-# Deliberately UNPINNED here: locally you want whatever is current, and only a
-# current Home Assistant surfaces deprecations and API removals - an old pin
-# makes the integration look healthy while it is already broken (the previous
-# pin, 0.13.254, held Home Assistant 2025.6 while users ran 2026.8).
+# A floor, not a pin: locally you want whatever is current, and only a current
+# Home Assistant surfaces deprecations and API removals. The floor keeps pip off
+# an unrelated package of the same name from 2020. pip does not take a beta of
+# the plugin without being told to.
 #
-# The CI test job does NOT install this file. It installs the plugin directly,
-# because unpinned is not good enough there: the plugin publishes a normal
-# release for every Home Assistant BETA too, so "newest" quietly becomes a beta
-# and nothing tests the release people run. See .github/workflows/test.yaml and
-# .github/scripts/resolve_phcc.py.
-pytest-homeassistant-custom-component
-# Declared rather than inherited: it arrives through the plugin above today,
-# and the e2e tests rely on `pytest.mark.timeout`. The day that transitive
-# dependency changes, a marker nothing registers becomes a silent no-op.
+# The CI test job does NOT install this file. It pins the newest final plugin
+# release exactly, because a floor lets pip settle on an older release without
+# a word. See .github/workflows/test.yaml and
+# .github/scripts/resolve_test_plugin.py.
+pytest-homeassistant>=2026.11
+# Declared rather than inherited: the old plugin brought both, the new one
+# brings neither. The e2e tests rely on `pytest.mark.timeout`, and check.sh
+# measures coverage.
 pytest-timeout
+pytest-cov
 # The gates check.sh runs, at the versions CI pins - a formatter that
 # reflows differently from CI's is a red build nobody changed.
 ruff==0.17.3
 mypy==2.4.1
 pip-audit==2.10.1
-# resolve_phcc.py parses versions with it.
-packaging
 -r requirements.txt
