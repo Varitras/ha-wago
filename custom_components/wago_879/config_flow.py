@@ -68,11 +68,6 @@ UNIT_ID_MAX = 247
 SECONDS = "s"
 MILLISECONDS = "ms"
 NOT_A_WHOLE_NUMBER = "not_a_whole_number"
-# Named tuple, not an inline literal in the `except` clause: at this project's
-# `target-version = "py314"` the formatter drops the parentheses (PEP 758
-# allows that from 3.14 on), and the file then no longer parses under the
-# older interpreters that still read this tree - the Windows-side tooling
-# among them.
 _PROBE_FAILURES = (ModbusError, TimeoutError)
 # What the meter behind each found module answered, by module serial.
 # ponytail: kept until Home Assistant restarts, so a meter swapped behind its
@@ -608,7 +603,7 @@ class WagoOptionsFlow(config_entries.OptionsFlow):
         current: dict[str, Any],
         settings: dict[str, Any],
     ) -> config_entries.ConfigFlowResult:
-        """Write what changed, then let the entry follow the module."""
+        """Write what changed (all of it after a failed write), then follow the module."""
         changes = {
             key: value for key, value in settings.items() if current[key] != value
         }

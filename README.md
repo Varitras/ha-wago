@@ -9,8 +9,9 @@ that this integration sets.
 
 ## What it reads
 
-Three groups of registers. The two measured groups each have their own poll
-interval; the identity group is read once, when the entry is set up.
+Four groups of registers. The two measured groups each have their own poll
+interval; the identity and module groups are read once, when the entry is set
+up.
 
 - **Measurements** - per-phase and total voltage, current, frequency, active,
   reactive and apparent power, power factor; with them the status words:
@@ -33,7 +34,7 @@ interval; the identity group is read once, when the entry is set up.
 | Group | Default state | Notes |
 |---|---|---|
 | Measurements (voltage, current, frequency, power, power factor) | enabled | regular sensors |
-| Energy: import and export counters and their per-phase splits | enabled | `total_increasing`, kept in kWh/kvarh to match the statistics already recorded by the replaced YAML setup |
+| Energy: import and export counters and their per-phase splits | enabled | `total_increasing`, kept in kWh/kvarh, so statistics adopted from a YAML setup (see below) continue |
 | Energy: totals and their per-phase splits | enabled | `total`: what they count is set by the meter's combination code - import minus export on the tested meter, so a feed-in surplus makes them fall or go negative; other codes count the sum or one direction only. The code is in the diagnostics download (`combination_code`). Same kWh/kvarh units |
 | Energy: per-tariff (T1-T4) and reactive per-quadrant (Q1-Q4) split counters, day counters (total and per phase) | **disabled by default** | a direct-connected meter without tariff switching holds zero in most of these; enable per entity if needed |
 | Energy: `tariff` (the active tariff word) | enabled, **diagnostic** | |
@@ -169,15 +170,17 @@ System -> Network** (with only the default adapter, that is
 settings the way WAGO's configuration tool does: DHCP, address, netmask,
 gateway, DNS and NTP servers, NTP on or off, host name and the Modbus
 timeout. The page reads the module when it opens, and saving writes only
-when something changed - both setting blocks, then "store" and "apply".
+when something changed, or every field again after a save the module did
+not accept - both setting blocks, then "store" and "apply".
 An empty server field means "not set".
 
 - The strict checks apply to what was changed: a value the module already
   holds, set by another tool, does not block saving something else.
 - The serial side (RS232, 115200 baud, even parity) is fixed to the meter;
   it is shown on the module's device page, not offered here.
-- A new fixed address, or switching DHCP off, takes the entry along; with
-  DHCP the search finds the module again, as long as it answers the search.
+- A new fixed address, or switching DHCP off, takes the entry along, unless
+  the entry was set up with a host name, which it keeps; with DHCP the search
+  finds the module again, as long as it answers the search.
 - When the module stores the settings but does not confirm using them, the
   page says so; it uses them after its next restart at the latest.
 - Two pages saved at once are written one after the other.
@@ -200,12 +203,25 @@ way before this integration existed):
 3. **Restart** Home Assistant.
 4. **Add the integration** through the UI as above, using the same host.
 
-On its first setup the integration finds the thirteen sensor entities the
-YAML block registered, adopts their existing entity ids, and removes the old
-YAML-backed registry entries - the corresponding entities keep their entity
-id and their recorded history/statistics rather than starting over under a
-new id. Setup is refused, unadopted, if any of those legacy entities are
-still live (i.e. the YAML block was not actually removed).
+On its first setup the integration looks for thirteen sensors of the
+`modbus` platform by their `unique_id`, adopts their existing entity ids, and
+removes the old YAML-backed registry entries - the corresponding entities keep
+their entity id and their recorded history/statistics rather than starting
+over under a new id. Setup is refused, unadopted, if any of those legacy
+entities are still live (i.e. the YAML block was not actually removed).
+
+Only these `unique_id` values are recognised; a sensor with any other, or
+without one, is not adopted, and its history stays under its old entity id:
+
+| `unique_id` | Becomes |
+|---|---|
+| `WagoSpannungL1`, `WagoSpannungL2`, `WagoSpannungL3` | voltage L1-L3 |
+| `WagoStromL1`, `WagoStromL2`, `WagoStromL3` | current L1-L3 |
+| `WagoWirkleistungGesamt` | active power total |
+| `WagoWirkleistungL1`, `WagoWirkleistungL2`, `WagoWirkleistungL3` | active power L1-L3 |
+| `WagoWirkenergieTotal` | active energy total |
+| `WagoWirkenergieBezug` | active energy import |
+| `WagoWirkenergieLieferung` | active energy export |
 
 After step 3 Home Assistant shows those entities as "unavailable" (restored)
 until the integration adopts them; that is expected and does not block the
@@ -237,8 +253,8 @@ log.
 ## Poll intervals
 
 The two measured groups have independent, configurable intervals, matching
-what the replaced YAML block used; the identity group is read once at setup
-and has no interval:
+the YAML setup the adoption was written for; the identity and module groups
+are read once at setup and have no interval:
 
 - **Measurement interval** - the instantaneous values (voltage, current,
   power, ...) and the status words (quadrants and power-down counter);

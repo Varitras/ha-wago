@@ -6,6 +6,8 @@ its enabled/diagnostic choice) or a listed omission. A new register without a
 decision is red.
 """
 
+import pathlib
+
 import pytest
 
 pytest.importorskip("homeassistant")
@@ -97,6 +99,24 @@ def test_descriptions_name_the_block_their_field_lives_in():
 def test_the_thirteen_legacy_ids_map_to_their_fields():
     assert LEGACY_UNIQUE_IDS == LEGACY
     assert set(LEGACY_UNIQUE_IDS.values()) <= DESCRIBED
+
+
+README = pathlib.Path(__file__).resolve().parents[1] / "README.md"
+
+
+def _migration_section() -> str:
+    text = README.read_text(encoding="utf-8")
+    start = text.index("## Migrating from a YAML `modbus:` block")
+    end = text.index("\n## ", start + 1)
+    return text[start:end]
+
+
+def test_the_readme_names_every_unique_id_the_adoption_looks_for():
+    """Only these ids are adopted; a YAML block with others keeps nothing,
+    so a reader has to be able to compare."""
+    section = _migration_section()
+    missing = [key for key in LEGACY_UNIQUE_IDS if f"`{key}`" not in section]
+    assert not missing, f"the migration section does not name {missing}"
 
 
 def test_legacy_sensors_are_enabled_and_keep_their_units():

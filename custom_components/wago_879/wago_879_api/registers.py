@@ -1,6 +1,6 @@
-"""The 879-3000 register map as modbus-connection components.
+"""The registers of the 879-3000 meter and its 879-9000 module.
 
-Source: WAGO manual 4PU/4PS/2PU CT (EN V1.6), appendix A3.2. Every measured
+As modbus-connection components. Meter source: WAGO manual 4PU/4PS/2PU CT (EN V1.6), appendix A3.2. Every measured
 value is "Float ABCD" - big-endian word order, which is the library default -
 over two holding registers, function code 03. The one exception in the
 counter block is the tariff word at 0x6048.

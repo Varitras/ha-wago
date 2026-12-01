@@ -76,7 +76,7 @@
       },
       "module": {
         "title": "Moduleinstellungen",
-        "description": "Einstellungen des Moduls 879-9000, gerade eben aus ihm gelesen. Speichern schreibt die Änderungen ins Modul, legt sie dort ab und lässt das Modul sie übernehmen. Die serielle Seite bleibt fest auf den Zähler eingestellt und steht auf der Geräteseite des Moduls.\n\nEine neue Adresse oder DHCP verlegt das Modul weg von seiner alten Adresse. Bei fester Adresse zieht der Eintrag mit; bei DHCP findet die Suche das Modul wieder, solange es auf die Suche antwortet.",
+        "description": "Einstellungen des Moduls 879-9000, gerade eben aus ihm gelesen. Speichern schreibt die Änderungen ins Modul, legt sie dort ab und lässt das Modul sie übernehmen. Die serielle Seite bleibt fest auf den Zähler eingestellt und steht auf der Geräteseite des Moduls.\n\nEine neue Adresse oder DHCP verlegt das Modul weg von seiner alten Adresse. Bei fester Adresse zieht der Eintrag mit, außer er wurde mit einem Hostnamen eingerichtet; bei DHCP findet die Suche das Modul wieder, solange es auf die Suche antwortet.",
         "data": {
           "dhcp": "DHCP",
           "ip_address": "IP-Adresse",
@@ -111,7 +111,7 @@
       "invalid_netmask": "Eine Netzmaske wie 255.255.255.0 eingeben",
       "invalid_hostname": "Ein Hostname hat höchstens 31 Buchstaben, Ziffern und Bindestriche und beginnt und endet nicht mit einem Bindestrich",
       "gateway_outside_network": "Das Gateway muss eine andere Adresse im Netz des Moduls sein",
-      "module_write_failed": "Das Modul hat die Einstellungen nicht angenommen. Hat sich seine Adresse geändert, zieht der Eintrag mit, sobald die Suche das Modul findet.",
+      "module_write_failed": "Das Modul hat die Einstellungen nicht angenommen. Hat sich seine Adresse geändert, zieht der Eintrag mit, sobald die Suche das Modul findet, außer er wurde mit einem Hostnamen eingerichtet.",
       "invalid_timeout": "Einen Timeout zwischen 1 und 65535 ms eingeben"
     },
     "abort": {
