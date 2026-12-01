@@ -24,7 +24,7 @@ pytest-timeout
 pytest-cov
 # The gates check.sh runs, at the versions CI pins - a formatter that
 # reflows differently from CI's is a red build nobody changed.
-ruff==0.17.3
+ruff==0.17.6
 mypy==2.4.1
 pip-audit==2.10.1
 -r requirements.txt
