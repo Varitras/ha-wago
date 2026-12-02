@@ -21,4 +21,4 @@ jobs:
           persist-credentials: false
       # hassfest has no releases; the pin names the master commit it was
       # reviewed at. Dependabot moves it.
-      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master, 2026-10-26
+      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master, 2026-11-23
