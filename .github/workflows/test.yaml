@@ -174,7 +174,10 @@ jobs:
           # not install requirements_test.txt, and the old plugin brought both
           # while the new one brings neither - the timeout that stops a hung
           # run must not depend on some other package happening to pull it in.
-          pip install "$TEST_PLUGIN_SPEC" pytest-timeout pytest-cov -r requirements.txt
+          # habluetooth is bounded for the minimum job: the old plugin patches
+          # one of its functions at startup without pinning it, and 10.0
+          # dropped that function.
+          pip install "$TEST_PLUGIN_SPEC" "habluetooth<10" pytest-timeout pytest-cov -r requirements.txt
       # Importing this integration imports core's modbus, which imports
       # pymodbus at module level - and nothing above installs pymodbus, so
       # collection dies before a single test runs. Read from the installed

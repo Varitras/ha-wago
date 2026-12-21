@@ -16,7 +16,8 @@
 # release exactly, because a floor lets pip settle on an older release without
 # a word. See .github/workflows/test.yaml and
 # .github/scripts/resolve_test_plugin.py.
-pytest-homeassistant>=2026.11.3
+# [bluetooth] pins the Bluetooth stack the plugin patches at startup.
+pytest-homeassistant[bluetooth]>=2026.11.3
 # Declared rather than inherited: the old plugin brought both, the new one
 # brings neither. The e2e tests rely on `pytest.mark.timeout`, and check.sh
 # measures coverage.
