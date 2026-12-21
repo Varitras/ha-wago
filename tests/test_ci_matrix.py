@@ -99,7 +99,7 @@ def test_the_newest_final_release_is_pinned_exactly(monkeypatch, capsys):
     resolve_test_plugin.main(["resolve_test_plugin.py", "latest-stable-ha"])
 
     assert capsys.readouterr().out.strip() == (
-        "TEST_PLUGIN_SPEC=pytest-homeassistant==2026.11.3"
+        "TEST_PLUGIN_SPEC=pytest-homeassistant[bluetooth]==2026.11.3"
     )
 
 

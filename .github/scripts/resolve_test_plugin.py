@@ -17,7 +17,7 @@ A literal requirement (the pinned minimum-version entry of the matrix) is
 passed through untouched.
 
 Usage:
-    python resolve_test_plugin.py latest-stable-ha  ->  TEST_PLUGIN_SPEC=pytest-homeassistant==2026.11.3
+    python resolve_test_plugin.py latest-stable-ha  ->  TEST_PLUGIN_SPEC=pytest-homeassistant[bluetooth]==2026.11.3
     python resolve_test_plugin.py 'pkg==0.13.363'   ->  TEST_PLUGIN_SPEC=pkg==0.13.363
 """
 
@@ -65,7 +65,10 @@ def main(argv: list[str]) -> int:
         spec = requested
     else:
         releases = _fetch(f"https://pypi.org/pypi/{PACKAGE}/json")["releases"]
-        spec = f"{PACKAGE}=={newest_final(releases)}"
+        # The bluetooth extra pins the Bluetooth stack the plugin patches at
+        # startup; without it a newer habluetooth arrives unpinned and every
+        # test errors in setup.
+        spec = f"{PACKAGE}[bluetooth]=={newest_final(releases)}"
     # Printed as an environment assignment so the workflow can append it to
     # $GITHUB_ENV in one step. Also echoed to the log, since "which Home
     # Assistant did this run actually test?" is the first question when a
